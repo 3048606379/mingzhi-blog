@@ -627,7 +627,7 @@ label,
 
 /* -------------------------------------------------------------------------
    Custom cursor: one-shot success feedback
-   square → circle → check → rotate jitter → fade, plus a Q2 tip
+   square → circle → check → rotate jitter → shrink back to square, plus a Q2 tip
    Triggered via showCursorSuccess() from src/lib/cursor-feedback.ts
    ------------------------------------------------------------------------- */
 .cursor-success {
@@ -636,7 +636,6 @@ label,
 	top: 0;
 	pointer-events: none;
 	will-change: transform;
-	animation: cursor-success-life 1.3s ease-out both;
 }
 .cursor-success-center {
 	position: absolute;
@@ -665,7 +664,7 @@ label,
 	border: 1px solid var(--color-brand);
 	border-radius: 50%;
 	background: rgba(167, 139, 250, 0.1);
-	animation: cursor-success-pop 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	animation: cursor-success-pop 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .cursor-success-jitter {
 	display: grid;
@@ -678,7 +677,7 @@ label,
 .cursor-success-check path {
 	stroke-dasharray: 26;
 	stroke-dashoffset: 0;
-	animation: cursor-success-draw 0.24s 0.16s ease-out both;
+	animation: cursor-success-draw 1.3s linear both;
 }
 .cursor-success-tip-pos {
 	position: absolute;
@@ -688,50 +687,61 @@ label,
 .cursor-success-tip {
 	display: block;
 	white-space: nowrap;
+	font-family: var(--font-mono);
+	font-weight: 600;
 	font-size: 10px;
 	line-height: 1;
-	letter-spacing: 0.18em;
+	letter-spacing: 0.15em;
 	color: var(--color-brand);
 	text-shadow:
 		0 0 10px rgba(0, 0, 0, 0.95),
 		0 0 2px #000;
-	animation: cursor-success-tip-in 0.28s 0.18s ease-out both;
+	animation: cursor-success-tip-life 1.3s ease-out both;
 }
 
-@keyframes cursor-success-life {
-	0%,
-	82% {
-		opacity: 1;
-	}
-	100% {
-		opacity: 0;
-	}
-}
 @keyframes cursor-success-pop {
 	0% {
 		width: 8px;
 		height: 8px;
-		border-radius: 2px;
+		border-radius: 0;
 		background: var(--color-brand);
 		border-color: transparent;
 	}
-	45% {
+	9% {
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;
 		background: rgba(167, 139, 250, 0.1);
 		border-color: var(--color-brand);
 	}
-	70% {
+	15% {
 		width: 38px;
 		height: 38px;
+		border-radius: 50%;
+		background: rgba(167, 139, 250, 0.1);
+		border-color: var(--color-brand);
 	}
-	100% {
+	20%,
+	70% {
 		width: 40px;
 		height: 40px;
 		border-radius: 50%;
 		background: rgba(167, 139, 250, 0.1);
 		border-color: var(--color-brand);
+	}
+	92% {
+		width: 8px;
+		height: 8px;
+		border-radius: 0;
+		background: var(--color-brand);
+		border-color: transparent;
+	}
+	100% {
+		width: 8px;
+		height: 8px;
+		border-radius: 0;
+		background: var(--color-brand);
+		border-color: transparent;
 	}
 }
 @keyframes cursor-success-ring {
@@ -747,9 +757,27 @@ label,
 @keyframes cursor-success-draw {
 	0% {
 		stroke-dashoffset: 26;
+		opacity: 1;
+	}
+	12% {
+		stroke-dashoffset: 26;
+		opacity: 1;
+	}
+	31% {
+		stroke-dashoffset: 0;
+		opacity: 1;
+	}
+	72% {
+		stroke-dashoffset: 0;
+		opacity: 1;
+	}
+	86% {
+		stroke-dashoffset: 26;
+		opacity: 0;
 	}
 	100% {
-		stroke-dashoffset: 0;
+		stroke-dashoffset: 26;
+		opacity: 0;
 	}
 }
 @keyframes cursor-success-jitter {
@@ -766,14 +794,23 @@ label,
 		transform: rotate(0deg);
 	}
 }
-@keyframes cursor-success-tip-in {
+@keyframes cursor-success-tip-life {
 	0% {
 		opacity: 0;
 		transform: translateY(3px);
 	}
-	100% {
+	10% {
 		opacity: 1;
 		transform: translateY(0);
+	}
+	72% {
+		opacity: 1;
+	}
+	86% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 0;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
