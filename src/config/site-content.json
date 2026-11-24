@@ -46,6 +46,13 @@
 			"value": "https://github.com/3048606379",
 			"label": "Github",
 			"order": 3
+		},
+		{
+			"id": "email",
+			"type": "email",
+			"value": "3048606379@qq.com",
+			"label": "Email",
+			"order": 4
 		}
 	],
 	"clockShowSeconds": false,

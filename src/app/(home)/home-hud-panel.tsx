@@ -2,12 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { DialogModal } from '@/components/dialog-modal'
 import { useTransitionNavigate, isPlainClick } from '@/hooks/use-page-transition'
 import dayjs from 'dayjs'
 import { useConfigStore } from './stores/config-store'
 import { useLatestBlog } from '@/hooks/use-blog-index'
 
 type SocialItem = { id: string; type: string; value: string; label?: string; order: number }
+
+const MAIL_OPTIONS = [
+	{ label: 'QQ 邮箱', address: '3048606379@qq.com' },
+	{ label: '谷歌邮箱', address: 'a3048606379@gmail.com' }
+] as const
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
 	return (
@@ -189,6 +195,7 @@ export default function HomeHudPanel() {
 	const greeting = useGreeting()
 	const { siteContent } = useConfigStore()
 	const { blog, loading } = useLatestBlog()
+	const [mailOpen, setMailOpen] = useState(false)
 	const panelRef = useRef<HTMLDivElement>(null)
 	useScrollRevealGroup(panelRef)
 
@@ -256,25 +263,30 @@ export default function HomeHudPanel() {
 				<section data-reveal-item data-reveal-delay='160' className='flex flex-col gap-3 border-t pt-6' style={{ borderColor: 'var(--color-border)' }}>
 					<SectionHeader>SOCIAL_LINKS</SectionHeader>
 					<div className='flex flex-col'>
-						{socials.map((item, i) => (
-							<a
-								key={item.id}
-								href={socialHref(item)}
-								target='_blank'
-								rel='noreferrer'
-								className='group flex items-baseline gap-3 py-1.5 text-xs no-underline transition-colors'
-								style={{ color: '#777' }}
-							>
-								<span style={{ color: '#3a3a3a' }}>{String(i + 1).padStart(2, '0')}</span>
-								<span className='tracking-[0.2em] uppercase transition-colors group-hover:text-white'>
-									{item.label || item.type}
-								</span>
-								<span className='flex-1 border-b border-dashed' style={{ borderColor: '#222' }} />
-								<span className='opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100' style={{ color: 'var(--color-brand)' }}>
-									-&gt;
-								</span>
-							</a>
-						))}
+						{socials.map((item, i) => {
+							const row = (
+								<>
+									<span style={{ color: '#3a3a3a' }}>{String(i + 1).padStart(2, '0')}</span>
+									<span className='tracking-[0.2em] uppercase transition-colors group-hover:text-white'>
+										{item.label || item.type}
+									</span>
+									<span className='flex-1 border-b border-dashed' style={{ borderColor: '#222' }} />
+									<span className='opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100' style={{ color: 'var(--color-brand)' }}>
+										-&gt;
+									</span>
+								</>
+							)
+							const rowClass = 'group flex w-full items-baseline gap-3 bg-transparent py-1.5 text-left text-xs no-underline transition-colors'
+							return item.type === 'email' ? (
+								<button key={item.id} type='button' onClick={() => setMailOpen(true)} className={rowClass} style={{ color: '#777' }}>
+									{row}
+								</button>
+							) : (
+								<a key={item.id} href={socialHref(item)} target='_blank' rel='noreferrer' className={rowClass} style={{ color: '#777' }}>
+									{row}
+								</a>
+							)
+						})}
 					</div>
 				</section>
 			)}
@@ -356,6 +368,46 @@ export default function HomeHudPanel() {
 					</span>
 				</button>
 			</section>
+
+			<DialogModal open={mailOpen} onClose={() => setMailOpen(false)} className='w-[420px] max-w-[90vw] p-6' blurBackdrop={false}>
+				<div className='flex items-baseline justify-between'>
+					<span className='text-[9px] tracking-[0.35em]' style={{ color: '#444' }}>
+						{'// SELECT_MAIL'}
+					</span>
+					<button
+						type='button'
+						onClick={() => setMailOpen(false)}
+						className='text-[10px] tracking-[0.15em] transition-colors hover:text-white'
+						style={{ color: '#555' }}>
+						esc
+					</button>
+				</div>
+				<div className='mt-4 flex flex-col'>
+					{MAIL_OPTIONS.map((option, i) => (
+						<a
+							key={option.address}
+							href={`mailto:${option.address}`}
+							onClick={() => setMailOpen(false)}
+							className='group flex items-baseline gap-3 border-t py-3 text-xs no-underline transition-colors'
+							style={{ borderColor: 'var(--color-border)', color: '#777' }}>
+							<span style={{ color: '#3a3a3a' }}>{String(i + 1).padStart(2, '0')}</span>
+							<span className='tracking-[0.2em] uppercase transition-colors group-hover:text-white'>{option.label}</span>
+							<span className='flex-1 border-b border-dashed' style={{ borderColor: '#222' }} />
+							<span className='text-[10px] tracking-[0.05em]' style={{ color: '#555' }}>
+								{option.address}
+							</span>
+							<span
+								className='opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100'
+								style={{ color: 'var(--color-brand)' }}>
+								-&gt;
+							</span>
+						</a>
+					))}
+				</div>
+				<p className='mt-4 text-[9px] tracking-[0.15em]' style={{ color: '#3a3a3a' }}>
+					点击后打开系统默认邮件客户端
+				</p>
+			</DialogModal>
 		</div>
 	)
 }
