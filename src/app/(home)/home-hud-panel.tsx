@@ -235,7 +235,7 @@ export default function HomeHudPanel() {
 					<Corner position='tr' />
 					<Corner position='bl' />
 					<Corner position='br' />
-					<img src='/images/avatar.png' alt='avatar' className='h-20 w-20 object-cover' />
+					<img src='/data/images/avatar' alt='avatar' className='h-20 w-20 object-cover' />
 					<span className='absolute -bottom-4 left-2 text-[8px] tracking-[0.25em]' style={{ color: '#444' }}>
 						DATA-Ø0{dataId}
 					</span>
@@ -350,7 +350,7 @@ export default function HomeHudPanel() {
 					style={{ color: '#777' }}
 				>
 					<span style={{ color: 'var(--color-brand)' }}>&gt;</span>
-					<span className='tracking-[0.2em] transition-colors group-hover:text-white'>config --open</span>
+					<span className='tracking-[0.2em] transition-colors group-hover:text-white'>images --edit</span>
 					<span className='opacity-0 transition-opacity group-hover:opacity-100' style={{ color: 'var(--color-brand)' }}>
 						▋
 					</span>
