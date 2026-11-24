@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { DialogModal } from '@/components/dialog-modal'
 import { useTransitionNavigate, isPlainClick } from '@/hooks/use-page-transition'
 import dayjs from 'dayjs'
 import { useConfigStore } from './stores/config-store'
 import { useLatestBlog } from '@/hooks/use-blog-index'
+import { copyText } from '@/lib/clipboard'
+import { isCursorFeedbackAvailable, showCursorSuccess } from '@/lib/cursor-feedback'
 
 type SocialItem = { id: string; type: string; value: string; label?: string; order: number }
 
@@ -213,6 +216,22 @@ export default function HomeHudPanel() {
 	const currentArt = (siteContent.currentArtImageId ? artImages.find(item => item.id === siteContent.currentArtImageId) : undefined) ?? artImages[0]
 	const artUrl = currentArt?.url || '/images/art/cat.png'
 
+	const handleMailClick = (address: string) => async (e: React.MouseEvent<HTMLButtonElement>) => {
+		e.preventDefault()
+		const { clientX, clientY } = e
+		const ok = await copyText(address)
+		if (!ok) {
+			toast.error('复制失败，请手动复制')
+			return
+		}
+		// 窄屏没有自定义指针，退回 toast；桌面端交给指针成功动画
+		if (!isCursorFeedbackAvailable()) {
+			toast.success('复制成功')
+			return
+		}
+		showCursorSuccess({ x: clientX, y: clientY, text: '复制成功！！' })
+	}
+
 	return (
 		<div ref={panelRef} className='relative flex flex-col gap-8 py-2'>
 			{/* status row */}
@@ -384,11 +403,11 @@ export default function HomeHudPanel() {
 				</div>
 				<div className='mt-4 flex flex-col'>
 					{MAIL_OPTIONS.map((option, i) => (
-						<a
+						<button
 							key={option.address}
-							href={`mailto:${option.address}`}
-							onClick={() => setMailOpen(false)}
-							className='group flex items-baseline gap-3 border-t py-3 text-xs no-underline transition-colors'
+							type='button'
+							onClick={handleMailClick(option.address)}
+							className='group flex w-full items-baseline gap-3 border-t bg-transparent py-3 text-left text-xs transition-colors'
 							style={{ borderColor: 'var(--color-border)', color: '#777' }}>
 							<span style={{ color: '#3a3a3a' }}>{String(i + 1).padStart(2, '0')}</span>
 							<span className='tracking-[0.2em] uppercase transition-colors group-hover:text-white'>{option.label}</span>
@@ -401,11 +420,11 @@ export default function HomeHudPanel() {
 								style={{ color: 'var(--color-brand)' }}>
 								-&gt;
 							</span>
-						</a>
+						</button>
 					))}
 				</div>
 				<p className='mt-4 text-[9px] tracking-[0.15em]' style={{ color: '#3a3a3a' }}>
-					点击后打开系统默认邮件客户端
+					点击复制邮箱地址
 				</p>
 			</DialogModal>
 		</div>

@@ -624,3 +624,175 @@ label,
 		animation: none !important;
 	}
 }
+
+/* -------------------------------------------------------------------------
+   Custom cursor: one-shot success feedback
+   square → circle → check → rotate jitter → fade, plus a Q2 tip
+   Triggered via showCursorSuccess() from src/lib/cursor-feedback.ts
+   ------------------------------------------------------------------------- */
+.cursor-success {
+	position: absolute;
+	left: 0;
+	top: 0;
+	pointer-events: none;
+	will-change: transform;
+	animation: cursor-success-life 1.3s ease-out both;
+}
+.cursor-success-center {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	transform: translate(-50%, -50%);
+}
+.cursor-success-ring {
+	position: absolute;
+	inset: 0;
+	border: 1px solid var(--color-brand);
+	border-radius: 50%;
+	opacity: 0;
+	animation: cursor-success-ring 0.55s 0.1s ease-out both;
+}
+.cursor-success-pop {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	box-sizing: border-box;
+	border: 1px solid var(--color-brand);
+	border-radius: 50%;
+	background: rgba(167, 139, 250, 0.1);
+	animation: cursor-success-pop 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cursor-success-jitter {
+	display: grid;
+	place-items: center;
+	animation: cursor-success-jitter 0.26s 0.4s ease-in-out both;
+}
+.cursor-success-check {
+	display: block;
+}
+.cursor-success-check path {
+	stroke-dasharray: 26;
+	stroke-dashoffset: 0;
+	animation: cursor-success-draw 0.24s 0.16s ease-out both;
+}
+.cursor-success-tip-pos {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+.cursor-success-tip {
+	display: block;
+	white-space: nowrap;
+	font-size: 10px;
+	line-height: 1;
+	letter-spacing: 0.18em;
+	color: var(--color-brand);
+	text-shadow:
+		0 0 10px rgba(0, 0, 0, 0.95),
+		0 0 2px #000;
+	animation: cursor-success-tip-in 0.28s 0.18s ease-out both;
+}
+
+@keyframes cursor-success-life {
+	0%,
+	82% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+@keyframes cursor-success-pop {
+	0% {
+		width: 8px;
+		height: 8px;
+		border-radius: 2px;
+		background: var(--color-brand);
+		border-color: transparent;
+	}
+	45% {
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: rgba(167, 139, 250, 0.1);
+		border-color: var(--color-brand);
+	}
+	70% {
+		width: 38px;
+		height: 38px;
+	}
+	100% {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: rgba(167, 139, 250, 0.1);
+		border-color: var(--color-brand);
+	}
+}
+@keyframes cursor-success-ring {
+	0% {
+		transform: scale(0.5);
+		opacity: 0.8;
+	}
+	100% {
+		transform: scale(2.1);
+		opacity: 0;
+	}
+}
+@keyframes cursor-success-draw {
+	0% {
+		stroke-dashoffset: 26;
+	}
+	100% {
+		stroke-dashoffset: 0;
+	}
+}
+@keyframes cursor-success-jitter {
+	0%,
+	100% {
+		transform: rotate(0deg);
+	}
+	20% {
+		transform: rotate(-4deg);
+	}
+	40% {
+		transform: rotate(4deg);
+	}
+	60% {
+		transform: rotate(-3deg);
+	}
+	80% {
+		transform: rotate(2deg);
+	}
+}
+@keyframes cursor-success-tip-in {
+	0% {
+		opacity: 0;
+		transform: translateY(3px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.cursor-success,
+	.cursor-success * {
+		animation: none !important;
+	}
+	.cursor-success-pop {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: rgba(167, 139, 250, 0.1);
+		border-color: var(--color-brand);
+	}
+	.cursor-success-check path {
+		stroke-dashoffset: 0;
+	}
+}

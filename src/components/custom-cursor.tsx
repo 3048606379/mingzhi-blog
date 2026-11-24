@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { onCursorSuccess, type CursorSuccessPayload } from '@/lib/cursor-feedback'
 
 const SELECTOR = 'a, button, [role="button"], [data-cursor-magnetic], input[type="checkbox"]:not(:disabled), label[for]'
 const MAGNETIC_DISTANCE = 120
@@ -26,6 +27,8 @@ export default function CustomCursor() {
 	const labelRef = useRef<HTMLSpanElement>(null)
 	// the pinned hoverable as a data attribute: inspectable, and cheap to assert on
 	const [pinnedKey, setPinnedKey] = useState('')
+	// one-shot success feedback (copy / like / ...), rendered above everything
+	const [success, setSuccess] = useState<(CursorSuccessPayload & { key: number }) | null>(null)
 
 	useEffect(() => {
 		if (window.matchMedia('(max-width: 1023px)').matches) return
@@ -52,6 +55,10 @@ export default function CustomCursor() {
 		let dotW = DOT_SIZE
 		let dotH = DOT_SIZE
 		let firstMove = true
+		// success feedback temporarily takes over the dot
+		let successActive = false
+		let successTimer = 0
+		let successSeq = 0
 
 		const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
@@ -122,6 +129,31 @@ export default function CustomCursor() {
 			setPinnedKey('')
 		}
 
+		/** one-shot success: freeze hover, hide the normal dot, play the check animation */
+		const handleSuccess = (payload: CursorSuccessPayload) => {
+			successActive = true
+			pinned = null
+			snap = null
+			pinStarted = true
+			clearMark()
+			release()
+			if (dotRef.current) dotRef.current.style.opacity = '0'
+			// anchor at the visible crosshair (magnet-adjusted), not the raw pointer
+			const x = pointer.valid ? rendered.x : payload.x
+			const y = pointer.valid ? rendered.y : payload.y
+			setSuccess({ ...payload, x, y, key: ++successSeq })
+
+			window.clearTimeout(successTimer)
+			successTimer = window.setTimeout(() => {
+				successActive = false
+				setSuccess(null)
+				if (dotRef.current) dotRef.current.style.opacity = '1'
+				release()
+			}, payload.duration ?? 1300)
+		}
+
+		const offSuccess = onCursorSuccess(handleSuccess)
+
 		/**
 		 * Re-evaluate what sits under the pointer. Idempotent and cheap, so the rAF
 		 * loop can run it every frame: that is what keeps the box glued to stacked
@@ -156,9 +188,13 @@ export default function CustomCursor() {
 			// moves stacked rows under a stationary mouse while nothing else fires, so
 			// this is the only place that can notice the row changed — which is also
 			// what makes the pointer update in real time instead of at the next move.
-			if (pointer.valid) refreshHover()
+			if (!successActive && pointer.valid) refreshHover()
 
-			if (pinned && !pinned.isConnected) {
+			if (successActive) {
+				// keep the crosshair following the pointer, but suppress hover pinning
+				magnet.x = pointer.x
+				magnet.y = pointer.y
+			} else if (pinned && !pinned.isConnected) {
 				// removed from the DOM (route change, list re-render) — drop the pin
 				// and retract the pointer box instead of leaving it on a dead row
 				clearMark()
@@ -181,7 +217,7 @@ export default function CustomCursor() {
 			}
 
 			// magnet: drift toward the nearest hoverable only when nothing is pinned
-			if (!pinned) {
+			if (!pinned && !successActive) {
 				let closest: HTMLElement | null = null
 				let closestDist = MAGNETIC_DISTANCE
 				const candidates = Array.from(document.querySelectorAll<HTMLElement>(SELECTOR))
@@ -210,8 +246,8 @@ export default function CustomCursor() {
 			// it must never touch `pointer`, which is what hit-testing reads.
 			// when pinned the target is the element's live centre (cache = snap), which
 			// is why the box keeps following the pointer and the scrolled row.
-			const target = pinned && snap ? snap : magnet
-			const speed = pinned ? 0.22 : 0.28
+			const target = !successActive && pinned && snap ? snap : magnet
+			const speed = !successActive && pinned ? 0.22 : 0.28
 			rendered.x = lerp(rendered.x, target.x, speed)
 			rendered.y = lerp(rendered.y, target.y, speed)
 			if (hLineRef.current) hLineRef.current.style.transform = `translateY(${rendered.y}px)`
@@ -225,6 +261,8 @@ export default function CustomCursor() {
 		return () => {
 			cancelAnimationFrame(raf)
 			window.removeEventListener('mousemove', onMouseMove)
+			offSuccess()
+			window.clearTimeout(successTimer)
 		}
 	}, [])
 
@@ -240,6 +278,39 @@ export default function CustomCursor() {
 			>
 				<span ref={labelRef} className='text-[9px] tracking-[0.2em] whitespace-nowrap opacity-0 transition-opacity duration-200' style={{ color: 'var(--color-brand)' }} />
 			</div>
+
+			{success && (
+				<div key={success.key} className='cursor-success' style={{ transform: `translate3d(${success.x}px, ${success.y}px, 0)` }}>
+					<div className='cursor-success-center'>
+						<span className='cursor-success-ring' />
+						<div className='cursor-success-pop'>
+							<div className='cursor-success-jitter'>
+								<svg
+									className='cursor-success-check'
+									width='20'
+									height='20'
+									viewBox='0 0 24 24'
+									fill='none'
+									stroke='var(--color-brand)'
+									strokeWidth='2.4'
+									strokeLinecap='round'
+									strokeLinejoin='round'>
+									<path d='M5 12.5 L9.5 17 L19 7' />
+								</svg>
+							</div>
+						</div>
+					</div>
+					<span
+						className='cursor-success-tip-pos'
+						style={{
+							// 默认放在指针左上方（Q2）；贴边时自动翻到另一侧
+							transform: `translate(${success.x < 150 ? '10px' : 'calc(-100% - 10px)'}, ${success.y < 56 ? '10px' : 'calc(-100% - 10px)'})`,
+							textAlign: success.x < 150 ? 'left' : 'right'
+						}}>
+						<span className='cursor-success-tip'>{success.text || '复制成功！！'}</span>
+					</span>
+				</div>
+			)}
 		</div>
 	)
 }
