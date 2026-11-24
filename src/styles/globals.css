@@ -670,7 +670,7 @@ label,
 .cursor-success-jitter {
 	display: grid;
 	place-items: center;
-	animation: cursor-success-jitter 0.26s 0.4s ease-in-out both;
+	animation: cursor-success-jitter 0.24s 0.4s ease-in-out both;
 }
 .cursor-success-check {
 	display: block;
@@ -753,21 +753,17 @@ label,
 	}
 }
 @keyframes cursor-success-jitter {
-	0%,
-	100% {
+	0% {
 		transform: rotate(0deg);
 	}
-	20% {
+	30% {
 		transform: rotate(-4deg);
 	}
-	40% {
+	65% {
 		transform: rotate(4deg);
 	}
-	60% {
-		transform: rotate(-3deg);
-	}
-	80% {
-		transform: rotate(2deg);
+	100% {
+		transform: rotate(0deg);
 	}
 }
 @keyframes cursor-success-tip-in {

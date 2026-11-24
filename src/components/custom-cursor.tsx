@@ -25,6 +25,8 @@ export default function CustomCursor() {
 	const vLineRef = useRef<HTMLDivElement>(null)
 	const dotRef = useRef<HTMLDivElement>(null)
 	const labelRef = useRef<HTMLSpanElement>(null)
+	const successRef = useRef<HTMLDivElement>(null)
+	const successTipRef = useRef<HTMLSpanElement>(null)
 	// the pinned hoverable as a data attribute: inspectable, and cheap to assert on
 	const [pinnedKey, setPinnedKey] = useState('')
 	// one-shot success feedback (copy / like / ...), rendered above everything
@@ -253,6 +255,19 @@ export default function CustomCursor() {
 			if (hLineRef.current) hLineRef.current.style.transform = `translateY(${rendered.y}px)`
 			if (vLineRef.current) vLineRef.current.style.transform = `translateX(${rendered.x}px)`
 			if (dotRef.current) dotRef.current.style.transform = `translate(${rendered.x}px, ${rendered.y}px) translate(-50%, -50%)`
+
+			// the success state rides the crosshair instead of staying at the click point
+			if (successActive) {
+				if (successRef.current) {
+					successRef.current.style.transform = `translate3d(${rendered.x}px, ${rendered.y}px, 0)`
+				}
+				if (successTipRef.current) {
+					const flipX = rendered.x < 150
+					const flipY = rendered.y < 56
+					successTipRef.current.style.transform = `translate(${flipX ? '10px' : 'calc(-100% - 10px)'}, ${flipY ? '10px' : 'calc(-100% - 10px)'})`
+					successTipRef.current.style.textAlign = flipX ? 'left' : 'right'
+				}
+			}
 			raf = requestAnimationFrame(tick)
 		}
 
@@ -280,7 +295,7 @@ export default function CustomCursor() {
 			</div>
 
 			{success && (
-				<div key={success.key} className='cursor-success' style={{ transform: `translate3d(${success.x}px, ${success.y}px, 0)` }}>
+				<div ref={successRef} key={success.key} className='cursor-success' style={{ transform: `translate3d(${success.x}px, ${success.y}px, 0)` }}>
 					<div className='cursor-success-center'>
 						<span className='cursor-success-ring' />
 						<div className='cursor-success-pop'>
@@ -301,6 +316,7 @@ export default function CustomCursor() {
 						</div>
 					</div>
 					<span
+						ref={successTipRef}
 						className='cursor-success-tip-pos'
 						style={{
 							// 默认放在指针左上方（Q2）；贴边时自动翻到另一侧
