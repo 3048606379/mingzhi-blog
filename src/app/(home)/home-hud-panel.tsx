@@ -235,7 +235,7 @@ export default function HomeHudPanel() {
 					<Corner position='tr' />
 					<Corner position='bl' />
 					<Corner position='br' />
-					<img src='/data/images/avatar' alt='avatar' className='h-20 w-20 object-cover' />
+					<img src='/api/display-images/avatar' alt='avatar' className='h-20 w-20 object-cover' />
 					<span className='absolute -bottom-4 left-2 text-[8px] tracking-[0.25em]' style={{ color: '#444' }}>
 						DATA-Ø0{dataId}
 					</span>

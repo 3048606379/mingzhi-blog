@@ -273,7 +273,7 @@ export default function DisplayImagesPage() {
 									className='group relative h-20 w-20 cursor-pointer overflow-hidden rounded-lg border bg-white/5'
 									style={{ borderColor: 'var(--color-border)' }}
 									onClick={() => faviconInputRef.current?.click()}>
-									<img src={faviconItem?.previewUrl ?? '/data/images/favicon'} alt='favicon' className='h-full w-full object-cover' />
+									<img src={faviconItem?.previewUrl ?? '/api/display-images/favicon'} alt='favicon' className='h-full w-full object-cover' />
 									<div className='pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-black/40 opacity-0 transition-opacity group-hover:opacity-100'>
 										<span className='text-xs text-white'>更换</span>
 									</div>
@@ -286,7 +286,7 @@ export default function DisplayImagesPage() {
 									className='group relative h-20 w-20 cursor-pointer overflow-hidden rounded-full border bg-white/5'
 									style={{ borderColor: 'var(--color-border)' }}
 									onClick={() => avatarInputRef.current?.click()}>
-									<img src={avatarItem?.previewUrl ?? '/data/images/avatar'} alt='avatar' className='h-full w-full object-cover' />
+									<img src={avatarItem?.previewUrl ?? '/api/display-images/avatar'} alt='avatar' className='h-full w-full object-cover' />
 									<div className='pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-black/40 opacity-0 transition-opacity group-hover:opacity-100'>
 										<span className='text-xs text-white'>更换</span>
 									</div>

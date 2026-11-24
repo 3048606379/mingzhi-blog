@@ -47,8 +47,8 @@
 | `PUT /api/site-content` | `PUT /api/display-images`（`src/app/api/display-images/route.ts`） |
 | `push-site-content.ts` | `src/app/config/services/push-display-images.ts` |
 | 旧 `/config` 整页 | 新 `/config`：仅 favicon / 头像 / 首页 Art 图（`src/app/config/page.tsx`） |
-| `public/favicon.png` | `public/data/images/favicon`，经 `/data/[...path]` 运行时读取，`no-cache` |
-| `public/images/avatar.png` | `public/data/images/avatar`，同样 `no-cache` |
+| `public/favicon.png` | `public/data/images/favicon`，经 `/api/display-images/favicon` 运行时读取，`no-cache` |
+| `public/images/avatar.png` | `public/data/images/avatar`，经 `/api/display-images/avatar` 读取，同样 `no-cache` |
 | `public/images/art/<hash>` | 新图写入 `public/data/images/art/<hash>.<ext>`；旧图仍从 `/images/art/*` 正常读取 |
 
 新接口只改写 `site-content.json` 的 `artImages` 与 `currentArtImageId`，其余字段（`meta` / `theme` / `socialButtons` / 各类开关）原样保留。`card-styles.json` 不再由任何接口写入。

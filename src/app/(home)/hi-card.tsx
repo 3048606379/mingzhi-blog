@@ -18,7 +18,7 @@ export default function HiCard() {
 	return (
 		<Card className='text-center'>
 			<Link href='/live2d'>
-				<img src='/data/images/avatar' className='mx-auto rounded-full' style={{ width: 100, height: 100 }} />
+				<img src='/api/display-images/avatar' className='mx-auto rounded-full' style={{ width: 100, height: 100 }} />
 			</Link>
 			<h1 className='mt-3 text-xl'>
 				{greeting}, <span className='text-linear text-2xl'>{username}</span>
