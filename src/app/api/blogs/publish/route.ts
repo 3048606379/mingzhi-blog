@@ -65,15 +65,27 @@ export async function POST(request: NextRequest) {
 
 	try {
 		const blogDir = path.join(BLOGS_DIR, form.slug)
+		const renamedFrom = mode === 'edit' && originalSlug && originalSlug !== form.slug ? originalSlug : null
 
-		if (mode === 'edit' && originalSlug && originalSlug !== form.slug) {
-			await deleteDirSafe(path.join(BLOGS_DIR, originalSlug))
+		if (renamedFrom) {
+			// Rename the folder instead of deleting it so uploaded images survive a slug change.
+			const oldDir = path.join(BLOGS_DIR, renamedFrom)
+			try {
+				await fsPromises.rename(oldDir, blogDir)
+			} catch {
+				await deleteDirSafe(oldDir)
+			}
 		}
 
 		await ensureDir(blogDir)
 
 		let md = form.md
 		let coverPath: string | undefined
+
+		if (renamedFrom) {
+			// Point markdown/cover references at the new slug's folder.
+			md = md.split(`/blogs/${renamedFrom}/`).join(`/blogs/${form.slug}/`)
+		}
 
 		const seenHashes = new Set<string>()
 		for (const img of images) {
@@ -106,6 +118,10 @@ export async function POST(request: NextRequest) {
 			coverPath = publicPath
 		}
 
+		if (renamedFrom && coverPath?.startsWith(`/blogs/${renamedFrom}/`)) {
+			coverPath = `/blogs/${form.slug}/${coverPath.slice(`/blogs/${renamedFrom}/`.length)}`
+		}
+
 		const dateStr = form.date || new Date().toISOString().slice(0, 16)
 		const config = {
 			title: form.title,
@@ -130,6 +146,7 @@ export async function POST(request: NextRequest) {
 
 		const entry = { slug: form.slug, title: form.title, tags: form.tags, date: dateStr, summary: form.summary, cover: coverPath, hidden: form.hidden, category: form.category }
 		const map = new Map(indexList.map((i: any) => [i.slug, i]))
+		if (renamedFrom) map.delete(renamedFrom)
 		map.set(form.slug, entry)
 		const sorted = Array.from(map.values()).sort((a: any, b: any) => (b.date || '').localeCompare(a.date || ''))
 		await fsPromises.writeFile(indexPath, JSON.stringify(sorted, null, 2), 'utf-8')
