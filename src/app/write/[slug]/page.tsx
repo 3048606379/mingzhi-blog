@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { useWriteStore } from '../stores/write-store'
 import { usePreviewStore } from '../stores/preview-store'
@@ -11,7 +12,15 @@ import { WritePreview } from '../components/preview'
 
 export default function EditBlogPage() {
 	const params = useParams() as { slug?: string }
-	const slug = params?.slug || ''
+	const rawSlug = params?.slug || ''
+	// useParams may keep the URL segment percent-encoded, so decode before use.
+	const slug = useMemo(() => {
+		try {
+			return decodeURIComponent(rawSlug)
+		} catch {
+			return rawSlug
+		}
+	}, [rawSlug])
 
 	const { form, cover } = useWriteStore()
 	const { isPreview, closePreview } = usePreviewStore()

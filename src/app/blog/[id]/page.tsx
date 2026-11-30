@@ -11,7 +11,16 @@ import LiquidGrass from '@/components/liquid-grass'
 
 export default function Page() {
 	const params = useParams() as { id?: string | string[] }
-	const slug = Array.isArray(params?.id) ? params.id[0] : params?.id || ''
+	const rawSlug = Array.isArray(params?.id) ? params.id[0] : params?.id || ''
+	// useParams may keep the URL segment percent-encoded (e.g. "agent%20study").
+	// Decode once so loadBlog's encodeURIComponent does not produce "%2520".
+	const slug = useMemo(() => {
+		try {
+			return decodeURIComponent(rawSlug)
+		} catch {
+			return rawSlug
+		}
+	}, [rawSlug])
 	const router = useRouter()
 	const { markAsRead } = useReadArticles()
 
