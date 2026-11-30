@@ -213,7 +213,7 @@ export async function renderMarkdown(markdown: string): Promise<MarkdownRenderRe
 				try {
 					const html = await shiki.codeToHtml(originalCode, {
 						lang: codeToken.lang || 'text',
-						theme: 'one-light'
+						theme: 'one-dark-pro'
 					})
 					codeBlockMap.set(key, { html, original: originalCode })
 					codeToken.text = key
